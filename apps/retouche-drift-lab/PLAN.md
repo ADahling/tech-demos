@@ -38,8 +38,8 @@ Typography overrides at call sites on design-system components (each gets a Reto
 
 Nested-corner drift (at least two, pinned by Retouche's corner check):
 
-6. An image/avatar block inside a `rounded-xl` card using `rounded-xl` itself with visible padding — inner radius should be outer minus gap, so the curve doesn't follow the container.
-7. A CTA banner inside the pricing tile: `rounded-lg` inner panel inside a padded `rounded-xl` card — same mismatch, second corner pin.
+6. The revenue chart surface: a `rounded-xl` (14px) white panel sitting 8px inside a `rounded-xl` muted frame — inner radius should be outer minus gap (~6px), so the curve doesn't follow the container. (Retouche only checks corners that sit inside the container's curve region, so the gap must be smaller than the outer radius for the misfit to register.)
+7. The pricing tile's banner note: a `rounded-lg` (10px) panel inset 6px into a `rounded-lg` tinted wrapper — same mismatch, second corner pin.
 
 The fix toggle resolves override #5 only; the others stay pinned on purpose, because Retouche's point is that the developer reviews each one.
 

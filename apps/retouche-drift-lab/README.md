@@ -17,8 +17,8 @@ A single-page dashboard (stats cards, activity feed, pricing tile, client list) 
 | 3 | `text-[#b45f06]` on `Badge` | Third client row |
 | 4 | `font-semibold text-foreground` on `CardDescription` | Pricing subtitle |
 | 5 | `text-4xl leading-none tracking-tight` on `CardTitle` | Pricing price — **the fixable one** |
-| 6 | `rounded-xl` panel inside a padded `rounded-xl` card | Revenue chart |
-| 7 | `rounded-lg` banner inside a padded `rounded-xl` card | Pricing banner |
+| 6 | `rounded-xl` (14px) surface sitting 8px inside a `rounded-xl` frame — should be ~6px (outer minus gap) | Revenue chart |
+| 7 | `rounded-lg` (10px) note sitting 6px inside a `rounded-lg` wrapper — should be ~4px (outer minus gap) | Pricing banner |
 
 Retouche pins each of these. The **"Apply fix"** switch in the header resolves drift #5 the right way: the display sizing becomes a real `size="display"` cva variant on `CardTitle`, so the call-site override — and its pin — disappears. The rest stay pinned on purpose: reviewing them one by one is the point of the tool.
 

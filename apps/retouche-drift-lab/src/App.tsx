@@ -95,19 +95,22 @@ export default function App() {
                 <CardDescription>Last 30 days across all retainers</CardDescription>
               </CardHeader>
               <CardContent>
-                {/* Planted corner drift #1: rounded-xl panel inside a
-                    rounded-xl card with 16px of padding between them —
-                    the inner radius should be outer minus gap. */}
-                <div className="flex h-40 items-end gap-2 rounded-xl bg-muted p-4">
-                  {[32, 48, 40, 64, 56, 80, 72, 96, 88, 112, 96, 128].map(
-                    (h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-sm bg-primary/70"
-                        style={{ height: `${h}px` }}
-                      />
-                    )
-                  )}
+                {/* Planted corner drift #1: the white chart surface reuses
+                    the frame's rounded-xl (14px) while sitting 8px inside
+                    its curve — the inner radius should be outer minus gap
+                    (~6px), so the curves don't nest. */}
+                <div className="rounded-xl bg-muted p-2">
+                  <div className="flex h-40 items-end gap-2 rounded-xl bg-background p-4">
+                    {[32, 48, 40, 64, 56, 80, 72, 96, 88, 112, 96, 128].map(
+                      (h, i) => (
+                        <div
+                          key={i}
+                          className="flex-1 rounded-sm bg-primary/70"
+                          style={{ height: `${h}px` }}
+                        />
+                      )
+                    )}
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -169,10 +172,13 @@ export default function App() {
                   <li>Weekly strategy call</li>
                   <li>Design-system stewardship</li>
                 </ul>
-                {/* Planted corner drift #2: rounded-lg banner inside the
-                    rounded-xl card with padding between them. */}
-                <div className="rounded-lg bg-primary/5 p-3 text-xs text-muted-foreground">
-                  Two seats left for Q1. Retainers renew quarterly.
+                {/* Planted corner drift #2: the banner note copies its
+                    tinted wrapper's rounded-lg (10px) while inset 6px into
+                    its curve — it should be ~4px (outer minus gap). */}
+                <div className="rounded-lg bg-primary/5 p-1.5">
+                  <div className="rounded-lg bg-background p-3 text-xs text-muted-foreground">
+                    Two seats left for Q1. Retainers renew quarterly.
+                  </div>
                 </div>
               </CardContent>
               <CardFooter>
