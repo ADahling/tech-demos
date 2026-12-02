@@ -119,6 +119,17 @@ export function PlanView({
     })
     if (segments.length === 0) return
 
+    // Trim whitespace caught at the drag edges, so a replacement diff never
+    // swallows the spaces around the selected phrase.
+    const first = segments[0]
+    const lead = first.text.length - first.text.trimStart().length
+    first.start += lead
+    first.text = first.text.slice(lead)
+    const last = segments[segments.length - 1]
+    const trail = last.text.length - last.text.trimEnd().length
+    last.end -= trail
+    last.text = last.text.slice(0, last.text.length - trail)
+
     const rect = range.getBoundingClientRect()
     const containerRect = container.getBoundingClientRect()
     const left = Math.min(
@@ -127,7 +138,7 @@ export function PlanView({
     )
     setPending({
       segments,
-      originalText: sel.toString(),
+      originalText: sel.toString().trim(),
       top: rect.bottom - containerRect.top + 8,
       left,
     })
