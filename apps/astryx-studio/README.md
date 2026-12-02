@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Astryx Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A single-page "theme playground" dashboard built only from
+[Astryx](https://github.com/meta/astryx) components — Meta's open-source design system
+(MIT, React 19, currently in beta).
 
-Currently, two official plugins are available:
+- A mock internal tool: stat cards, a data table (with row-opening edit dialog), and a form.
+- A live switcher across all 7 Astryx themes (neutral, butter, chocolate, matcha, stone,
+  gothic, y2k) plus light/dark/system color modes. Gothic is dark-only, so its mode is pinned.
+- A side panel rendering the `AGENTS.md` that `bunx astryx init` generated (committed verbatim
+  in this directory, next to `GEMINI.md` from the same run).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Astryx version: **0.7.17** (latest stable at build time; it cleared the repo's 3-day
+`minimumReleaseAge` install gate).
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+bun install
+bun run dev      # http://localhost:5173/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build
+
+```bash
+bun run build    # static site in dist/
+```
+
+CI sets `BASE_PATH=/tech-demos/astryx-studio/` so the same build deploys under GitHub Pages;
+locally the base stays `/`.
+
+See `PLAN.md` for the plan and trade-offs.
