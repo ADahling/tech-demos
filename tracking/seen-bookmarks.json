@@ -4,9 +4,15 @@
   "built": [
     {
       "id": "damien-schneider/retouche",
-      "title": "Retouche — typography overrides, marked in place",
+      "title": "Retouche \u2014 typography overrides, marked in place",
       "url": "https://github.com/damien-schneider/retouche",
       "date": "2026-11-30"
+    },
+    {
+      "id": "backnotprop/plannotator",
+      "title": "Plannotator \u2014 annotate agent plans, send feedback back",
+      "url": "https://github.com/backnotprop/plannotator",
+      "date": "2026-12-02"
     }
   ],
   "skipped": []
