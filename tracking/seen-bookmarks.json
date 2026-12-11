@@ -3,6 +3,12 @@
   "approved": [],
   "built": [
     {
+      "id": "WilliamLiu-1997/Gaussian-Splat-Lite",
+      "title": "Gaussian-Splat-Lite \u2014 Three.js 3DGS renderer, WebGPU/WebGL2",
+      "url": "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+      "date": "2026-12-11"
+    },
+    {
       "id": "damien-schneider/retouche",
       "title": "Retouche \u2014 typography overrides, marked in place",
       "url": "https://github.com/damien-schneider/retouche",
