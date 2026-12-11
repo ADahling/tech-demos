@@ -25,6 +25,12 @@
       "title": "Diagram Design \u2014 editorial diagrams as one HTML + SVG file",
       "url": "https://github.com/cathrynlavery/diagram-design",
       "date": "2026-12-10"
+    },
+    {
+      "id": "thesysdev/openui",
+      "title": "OpenUI \u2014 the open standard for generative UI",
+      "url": "https://github.com/thesysdev/openui",
+      "date": "2026-12-11"
     }
   ],
   "skipped": []
