@@ -43,6 +43,13 @@
       "title": "NeDO Web Sim \u2014 neural cloth and soft-body simulation on WebGPU",
       "url": "https://github.com/scottstts/NeDO-Web-Sim",
       "date": "2026-12-11"
+    },
+    {
+      "id": "discipulab/LiteMatte",
+      "title": "LiteMatte \u2014 real-time person matting in the browser",
+      "url": "https://github.com/discipulab/LiteMatte",
+      "bookmark": "https://x.com/mswnlz/status/2130626349366661415",
+      "date": "2026-12-11"
     }
   ],
   "skipped": []
