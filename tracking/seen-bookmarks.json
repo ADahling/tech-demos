@@ -31,6 +31,12 @@
       "title": "OpenUI \u2014 the open standard for generative UI",
       "url": "https://github.com/thesysdev/openui",
       "date": "2026-12-11"
+    },
+    {
+      "id": "scottstts/NeDO-Web-Sim",
+      "title": "NeDO Web Sim \u2014 neural cloth and soft-body simulation on WebGPU",
+      "url": "https://github.com/scottstts/NeDO-Web-Sim",
+      "date": "2026-12-11"
     }
   ],
   "skipped": []
