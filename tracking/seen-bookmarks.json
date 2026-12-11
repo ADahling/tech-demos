@@ -9,10 +9,22 @@
       "date": "2026-11-30"
     },
     {
+      "id": "meta/astryx",
+      "title": "Astryx \u2014 Meta's open-source design system",
+      "url": "https://github.com/meta/astryx",
+      "date": "2026-12-01"
+    },
+    {
       "id": "backnotprop/plannotator",
       "title": "Plannotator \u2014 annotate agent plans, send feedback back",
       "url": "https://github.com/backnotprop/plannotator",
       "date": "2026-12-02"
+    },
+    {
+      "id": "cathrynlavery/diagram-design",
+      "title": "Diagram Design \u2014 editorial diagrams as one HTML + SVG file",
+      "url": "https://github.com/cathrynlavery/diagram-design",
+      "date": "2026-12-10"
     }
   ],
   "skipped": []

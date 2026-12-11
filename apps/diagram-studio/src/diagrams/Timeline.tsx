@@ -23,13 +23,6 @@ export function TimelineSvg({ doc, skin }: { doc: TimelineDoc; skin: Skin }) {
       <Defs skin={skin} />
       <Paper skin={skin} />
 
-      {/* ghost year/date markers */}
-      {doc.events.length > 0 && (
-        <text x={60} y={340} fill={skin.inkFaint(0.06)} fontSize={72} fontWeight={600} fontFamily={skin.mono}>
-          {doc.events[0].date}
-        </text>
-      )}
-
       {/* baseline + caps */}
       <line x1={80} y1={BASE_Y} x2={920} y2={BASE_Y} stroke={skin.inkFaint(0.45)} strokeWidth={1} />
       <line x1={80} y1={BASE_Y - 8} x2={80} y2={BASE_Y + 8} stroke={skin.inkFaint(0.2)} strokeWidth={1} />
@@ -39,9 +32,9 @@ export function TimelineSvg({ doc, skin }: { doc: TimelineDoc; skin: Skin }) {
         const cx = x(i)
         const above = i % 2 === 1
         const stemEnd = above ? BASE_Y - (e.major ? 80 : 56) : BASE_Y + (e.major ? 80 : 56)
-        const dateY = above ? stemEnd - 28 : stemEnd + 16
-        const labelY = above ? stemEnd - 12 : stemEnd + 32
-        const subY = above ? stemEnd + 4 : stemEnd + 48
+        const dateY = above ? stemEnd - 34 : stemEnd + 16
+        const labelY = above ? stemEnd - 18 : stemEnd + 32
+        const subY = above ? stemEnd - 4 : stemEnd + 48
         return (
           <g key={i}>
             <line

@@ -142,11 +142,15 @@ export function ArchitectureSvg({ doc, skin }: { doc: ArchDoc; skin: Skin }) {
     }
   })
 
+  // Ghost numerals only where the box is wide enough that they stay clear
+  // of the centered label (the editorial wink from the skill's examples).
   const ghostNumbers = new Map<string, string>()
   let ghostIndex = 0
   for (const n of nodes) {
     if (n.role === "focal" || n.role === "backend") {
-      ghostNumbers.set(n.id, String(++ghostIndex).padStart(2, "0"))
+      ghostIndex++
+      const p = placed.get(n.id)
+      if (p && p.w >= 152) ghostNumbers.set(n.id, String(ghostIndex).padStart(2, "0"))
     }
   }
 

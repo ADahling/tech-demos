@@ -154,7 +154,7 @@ export default function App() {
             >
               cathrynlavery/diagram-design
             </a>{" "}
-            (MIT) · fully client-side · downloads are self-contained
+            (MIT) · fully client-side · single-file downloads (webfonts load from Google Fonts, like the skill's default)
           </p>
         </aside>
       </div>

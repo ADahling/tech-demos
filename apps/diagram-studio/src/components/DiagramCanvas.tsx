@@ -25,7 +25,7 @@ export const DiagramCanvas = forwardRef<HTMLDivElement, { doc: Doc; skin: Skin }
           >
             {doc.title}
           </h1>
-          <div ref={ref} className="w-full overflow-x-auto [&_svg]:block [&_svg]:w-full [&_svg]:min-w-[880px]">
+          <div ref={ref} className="w-full [&_svg]:block [&_svg]:h-auto [&_svg]:w-full">
             <DiagramSvg doc={doc} skin={skin} />
           </div>
         </div>
