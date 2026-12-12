@@ -56,7 +56,7 @@ export function startClip(options: {
   const stream = options.canvas.captureStream(30)
   let recorder: MediaRecorder
   try {
-    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 })
+    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 12_000_000 })
   } catch {
     for (const track of stream.getTracks()) track.stop()
     return null

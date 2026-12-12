@@ -149,6 +149,10 @@
   height: min(100cqh, calc(100cqw / var(--frame-ratio)));
 }
 
+.stage-vignette {
+  background: radial-gradient(ellipse at 50% 42%, transparent 58%, rgba(18, 12, 16, 0.5) 100%);
+}
+
 @keyframes dahling-sweep {
   0% {
     transform: translateX(-120%);

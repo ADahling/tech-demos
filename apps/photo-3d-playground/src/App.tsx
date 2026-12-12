@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { ControlDeck, type DeckState } from "@/components/ControlDeck"
 import { GraphicsNotice } from "@/components/GraphicsNotice"
 import { publicUrl } from "@/playground/assets"
-import { HANDLE, frameRatio } from "@/playground/brand"
+import { HANDLE, frameRatio, meshLongSide } from "@/playground/brand"
 import { estimateDepth } from "@/playground/depthModel"
 import { Playground, preparePhoto } from "@/playground/engine"
 import { probeGraphics, type GraphicsKind } from "@/playground/graphics"
@@ -14,12 +14,13 @@ export default function App() {
   const hostRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const playgroundRef = useRef<Playground | null>(null)
+  const softwareRef = useRef(false)
   const [graphics, setGraphics] = useState<GraphicsKind | "checking">("checking")
   const [lost, setLost] = useState(false)
   const [draggingFile, setDraggingFile] = useState(false)
   const [status, setStatus] = useState("Turning Turbo…")
   const [state, setState] = useState<DeckState>({
-    relight: 0.62,
+    relight: 0.4,
     lightAngle: 38,
     spots: true,
     throwKind: "glow",
@@ -51,6 +52,7 @@ export default function App() {
     const boot = async () => {
       const probe = await probeGraphics()
       if (cancelled) return
+      softwareRef.current = probe.software
       setGraphics(probe.kind)
       if (probe.kind === "none") return
       const badge = await loadBadge()
@@ -115,7 +117,13 @@ export default function App() {
     try {
       const image = await preparePhoto(file)
       setStatus("Finding the depth…")
-      const depth = await estimateDepth(image, image.naturalWidth, image.naturalHeight, setStatus)
+      const depth = await estimateDepth(
+        image,
+        image.naturalWidth,
+        image.naturalHeight,
+        setStatus,
+        meshLongSide(softwareRef.current, window.innerWidth),
+      )
       playground.setPhoto(image, depth)
       setStatus("")
       patch({ busy: false, message: "Your photo is in the studio. Tap it to toss a ball." })
@@ -165,6 +173,7 @@ export default function App() {
             style={{ "--frame-ratio": ratio } as CSSProperties}
           >
             <div ref={hostRef} className="absolute inset-0" />
+            <div className="stage-vignette pointer-events-none absolute inset-0" />
             {state.watermark ? (
               <div className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center px-3">
                 <div className="flex max-w-[94%] items-center gap-1.5 rounded-full bg-black/75 py-0.5 pr-2.5 pl-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-[#F6E7D4]/45 sm:gap-2 sm:py-1 sm:pr-3 sm:pl-1">

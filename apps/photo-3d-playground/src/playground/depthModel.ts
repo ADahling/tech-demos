@@ -66,6 +66,7 @@ export async function estimateDepth(
   imageWidth: number,
   imageHeight: number,
   onStatus: (label: string) => void,
+  longSide?: number,
 ): Promise<DepthGrid> {
   onStatus("Loading the depth model…")
   const runner = await session()
@@ -83,7 +84,7 @@ export async function estimateDepth(
   if (!width || !height) throw new Error("The depth model returned an empty map")
   const values = predicted.data as Float32Array
   const u = disparityToU(values)
-  const target = meshSize(imageWidth, imageHeight)
+  const target = meshSize(imageWidth, imageHeight, longSide)
   return {
     u: resample(u, width, height, target.width, target.height),
     width: target.width,

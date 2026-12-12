@@ -1,7 +1,7 @@
 import * as THREE from "three"
 
 import { DEPTH_FOV } from "./brand"
-import { blurDepth, toLogDepth } from "./depth"
+import { blurDepth, smoothDepth, toLogDepth } from "./depth"
 
 export type PhotoMesh = {
   geometry: THREE.BufferGeometry
@@ -21,7 +21,9 @@ export type PhotoMesh = {
  * depth only moves z. An orthographic camera keeps that sheet from stretching.
  */
 export function buildPhotoMesh(depthU: Float32Array, width: number, height: number): PhotoMesh {
-  const smoothed = blurDepth(depthU, width, height, 8)
+  // A short edge-aware pass, then a one-pixel bevel. A wide blur turned the dogs into a halo.
+  const softened = smoothDepth(depthU, width, height, 1, 0.03)
+  const smoothed = blurDepth(softened, width, height, 1)
   const L = toLogDepth(smoothed)
   const focal = width / 2 / Math.tan(THREE.MathUtils.degToRad(DEPTH_FOV) / 2)
   const geometry = new THREE.PlaneGeometry(1, 1, width - 1, height - 1)

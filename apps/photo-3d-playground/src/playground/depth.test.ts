@@ -66,7 +66,7 @@ test("resampling a flat field stays flat", () => {
 })
 
 test("Turbo's committed depth matches the mesh size", () => {
-  const size = meshSize(1600, 893)
+  const size = meshSize(2048, 1143)
   expect(size.width).toBe(MESH_LONG_SIDE)
   const here = dirname(fileURLToPath(import.meta.url))
   const buf = readFileSync(join(here, "../../public/turbo-depth.bin"))
