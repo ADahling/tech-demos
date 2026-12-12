@@ -7,16 +7,20 @@ export type DepthGrid = {
   height: number
 }
 
-export function meshSize(imageWidth: number, imageHeight: number): { width: number; height: number } {
+export function meshSize(
+  imageWidth: number,
+  imageHeight: number,
+  longSide = MESH_LONG_SIDE,
+): { width: number; height: number } {
   if (imageWidth >= imageHeight) {
     return {
-      width: MESH_LONG_SIDE,
-      height: Math.max(2, Math.round((MESH_LONG_SIDE * imageHeight) / imageWidth)),
+      width: longSide,
+      height: Math.max(2, Math.round((longSide * imageHeight) / imageWidth)),
     }
   }
   return {
-    height: MESH_LONG_SIDE,
-    width: Math.max(2, Math.round((MESH_LONG_SIDE * imageWidth) / imageHeight)),
+    height: longSide,
+    width: Math.max(2, Math.round((longSide * imageWidth) / imageHeight)),
   }
 }
 

@@ -28,6 +28,17 @@ Out of scope: accounts, uploads to a server, paid depth APIs, normal maps, backg
 - **Depth Anything V2 Small, quantized ONNX, via onnxruntime-web 1.18** — free, in-browser, no key. Weights live in the app and are served under the Pages base path. The runtime uses the single-thread SIMD WASM (`numThreads = 1`), because GitHub Pages does not send the headers threaded WASM needs. Turbo’s depth is precomputed so the model is not on the critical path.
 - **MediaRecorder + a 2D composite canvas** — the WebM is the composited frames, watermark included, not a DOM overlay.
 
+## Sharpen
+
+The first version reads soft: a 1600px JPEG, a 480-wide mesh, a wide depth blur, low anisotropy, and lights that wash the dogs into a halo. This pass keeps every feature and makes the first frame a crisp photo with a small, slow parallax.
+
+1. **Source.** Replace `turbo.jpg` with a 2048px-wide JPEG at quality 92 from the full 2752×1536 Turbo photo, and rebuild `turbo-depth.bin` at 768 on the long side.
+2. **Renderer.** `setPixelRatio(Math.min(devicePixelRatio, 2))` and size the drawing buffer to the CSS box so the canvas is never stretched.
+3. **Texture.** sRGB, mipmaps, trilinear filtering, and the device's max anisotropy. No bloom or depth-of-field pass.
+4. **Mesh.** 768 segments on a real GPU, 512 on a software GPU or a narrow screen. A short edge-preserving smooth instead of a wide blur, a shallower depth range, and a tighter orbit so the dogs stay solid. The idle sway stays slow.
+5. **Export.** Render the 9:16 clip and PNG at 1080×1920, and 1:1 at 1080×1080, at about 12 Mbps. The Turbo badge and handle are drawn into those pixels.
+6. **Polish.** A vignette, photographic lighting, and brighter glow balls and paint, still in hot pink, black, and cream.
+
 ## Deferred
 
 - Normal-map refinement and background layer fill from playbanana3. Mono depth is enough, and those maps need the paid model.

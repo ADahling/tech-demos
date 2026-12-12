@@ -39,6 +39,24 @@ type Ball = {
   dead: boolean
 }
 
+function glowOrbTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas")
+  c.width = c.height = 128
+  const g = c.getContext("2d")
+  if (!g) return new THREE.CanvasTexture(c)
+  const gr = g.createRadialGradient(48, 44, 2, 64, 64, 62)
+  gr.addColorStop(0, "#ffffff")
+  gr.addColorStop(0.42, "#fff6fb")
+  gr.addColorStop(1, "#c8c8c8")
+  g.fillStyle = gr
+  g.beginPath()
+  g.arc(64, 64, 62, 0, Math.PI * 2)
+  g.fill()
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 function haloTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas")
   c.width = c.height = 128
@@ -46,8 +64,8 @@ function haloTexture(): THREE.CanvasTexture {
   if (!g) return new THREE.CanvasTexture(c)
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
   gr.addColorStop(0, "rgba(255,255,255,1)")
-  gr.addColorStop(0.28, "rgba(255,255,255,0.45)")
-  gr.addColorStop(0.62, "rgba(255,255,255,0.08)")
+  gr.addColorStop(0.16, "rgba(255,255,255,0.85)")
+  gr.addColorStop(0.42, "rgba(255,255,255,0.22)")
   gr.addColorStop(1, "rgba(255,255,255,0)")
   g.fillStyle = gr
   g.fillRect(0, 0, 128, 128)
@@ -318,13 +336,20 @@ export function createBalls(scene: THREE.Scene, onPaint: (hit: PaintHit) => void
       const hex = palette[cursor % palette.length] ?? palette[0]
       const rgb = new THREE.Color(hex)
       const own: THREE.Material[] = []
-      const body = new THREE.MeshStandardMaterial({
-        color: kind === "glow" ? rgb.clone().lerp(new THREE.Color("#fff"), 0.35) : rgb,
-        emissive: rgb,
-        emissiveIntensity: kind === "glow" ? 2.4 : 0.35,
-        roughness: kind === "glow" ? 0.25 : 0.55,
-        metalness: 0.02,
-      })
+      const body =
+        kind === "glow"
+          ? new THREE.MeshBasicMaterial({
+              map: glowOrbTexture(),
+              color: rgb.clone().lerp(new THREE.Color("#ffffff"), 0.25),
+              toneMapped: false,
+            })
+          : new THREE.MeshStandardMaterial({
+              color: rgb,
+              emissive: rgb,
+              emissiveIntensity: 0.85,
+              roughness: 0.4,
+              metalness: 0.02,
+            })
       own.push(body)
       const mesh = new THREE.Mesh(geo, body)
       mesh.castShadow = true
@@ -335,13 +360,16 @@ export function createBalls(scene: THREE.Scene, onPaint: (hit: PaintHit) => void
           color: rgb,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
+          depthTest: false,
           transparent: true,
+          toneMapped: false,
         })
         const sp = new THREE.Sprite(sm)
-        sp.scale.setScalar(6.5)
+        sp.renderOrder = 2
+        sp.scale.setScalar(5.5)
         mesh.add(sp)
         own.push(sm)
-        const light = new THREE.PointLight(rgb, 18 * u * u, 8 * u, 2)
+        const light = new THREE.PointLight(rgb, 8 * u * u, 6 * u, 2)
         mesh.add(light)
       }
       mesh.position.copy(origin).addScaledVector(dir, 0.4 * u)

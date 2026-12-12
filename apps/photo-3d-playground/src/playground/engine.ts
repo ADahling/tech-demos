@@ -3,8 +3,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import { WebGPURenderer, type WebGPURendererParameters } from "three/webgpu"
 
 import { createBalls, type ThrowKind } from "./balls"
-import { CREAM, FRAMES, GOLD, PINK, type FrameId } from "./brand"
-import { decodeDepthFile, type DepthGrid } from "./depth"
+import { CREAM, FRAMES, GOLD, PINK, meshLongSide, type FrameId } from "./brand"
+import { decodeDepthFile, meshSize, resample, type DepthGrid } from "./depth"
 import { buildPhotoMesh, type PhotoMesh } from "./mesh"
 import { createPaint } from "./paint"
 import { canvasToPng, downloadBlob, pickWebmMime, timestamp } from "./record"
@@ -24,16 +24,16 @@ export type PlaygroundOptions = {
 function webglRenderer(canvas: HTMLCanvasElement, software: boolean): WebGPURenderer {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
-    antialias: !software,
+    antialias: true,
     depth: true,
     stencil: false,
     preserveDrawingBuffer: true,
-    powerPreference: "high-performance",
+    powerPreference: software ? "low-power" : "high-performance",
   })
   if (!gl) throw new Error("WebGL is unavailable")
   const parameters = {
     canvas,
-    antialias: !software,
+    antialias: true,
     alpha: false,
     forceWebGL: true,
     context: gl,
@@ -83,7 +83,7 @@ export class Playground {
   private texture: THREE.Texture | null = null
   private material: THREE.MeshStandardMaterial | null = null
   private frame: FrameId
-  private relight = 0.62
+  private relight = 0.4
   private lightAngle = 38
   private spotsOn = true
   private throwKind: ThrowKind = "glow"
@@ -111,10 +111,10 @@ export class Playground {
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.08
-    this.controls.minPolarAngle = Math.PI / 2 - 0.22
-    this.controls.maxPolarAngle = Math.PI / 2 + 0.12
-    this.controls.minAzimuthAngle = -0.4
-    this.controls.maxAzimuthAngle = 0.45
+    this.controls.minPolarAngle = Math.PI / 2 - 0.14
+    this.controls.maxPolarAngle = Math.PI / 2 + 0.08
+    this.controls.minAzimuthAngle = -0.22
+    this.controls.maxAzimuthAngle = 0.28
     this.scene.background = studioTexture()
     this.scene.add(this.hemi)
     this.key.castShadow = !options.software
@@ -132,7 +132,8 @@ export class Playground {
     })
     this.paint = createPaint(this.scene)
     this.balls = createBalls(this.scene, (hit) => this.paint.add(hit))
-    renderer.toneMapping = THREE.NoToneMapping
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.shadowMap.enabled = !options.software
     renderer.setAnimationLoop(() => this.tick())
@@ -153,7 +154,7 @@ export class Playground {
     const wantGPU = options.preferWebGPU
     try {
       const renderer = wantGPU
-        ? new WebGPURenderer({ canvas, antialias: !options.software, alpha: false })
+        ? new WebGPURenderer({ canvas, antialias: true, alpha: false })
         : webglRenderer(canvas, options.software)
       await renderer.init()
       return new Playground(renderer, canvas, options, wantGPU ? "webgpu" : "webgl")
@@ -201,13 +202,16 @@ export class Playground {
     if (this.surface) this.scene.remove(this.surface)
     const texture = new THREE.Texture(image)
     texture.colorSpace = THREE.SRGBColorSpace
+    texture.generateMipmaps = true
+    texture.minFilter = THREE.LinearMipmapLinearFilter
+    texture.magFilter = THREE.LinearFilter
+    texture.anisotropy = this.renderer.getMaxAnisotropy()
     texture.needsUpdate = true
-    texture.anisotropy = 4
     const material = new THREE.MeshStandardMaterial({
       map: texture,
       emissiveMap: texture,
       emissive: new THREE.Color("#ffffff"),
-      roughness: 0.92,
+      roughness: 0.72,
       metalness: 0,
       side: THREE.DoubleSide,
     })
@@ -236,7 +240,17 @@ export class Playground {
         return response.arrayBuffer()
       }),
     ])
-    this.setPhoto(image, decodeDepthFile(depthBuffer))
+    const grid = decodeDepthFile(depthBuffer)
+    const target = meshSize(image.naturalWidth, image.naturalHeight, meshLongSide(this.software, this.host.clientWidth))
+    const fitted =
+      target.width === grid.width && target.height === grid.height
+        ? grid
+        : {
+            u: resample(grid.u, grid.width, grid.height, target.width, target.height),
+            width: target.width,
+            height: target.height,
+          }
+    this.setPhoto(image, fitted)
   }
 
   canRecord(): boolean {
@@ -265,7 +279,7 @@ export class Playground {
       this.frameTrack = track ?? null
       track?.requestFrame?.()
       const chunks: Blob[] = []
-      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 })
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 12_000_000 })
       const stopped = new Promise<void>((resolve, reject) => {
         recorder.ondataavailable = (event) => {
           if (event.data.size > 0) chunks.push(event.data)
@@ -346,7 +360,7 @@ export class Playground {
     if (this.exporting || this.disposed) return
     const width = Math.max(1, this.host.clientWidth)
     const height = Math.max(1, this.host.clientHeight)
-    const ratio = this.software ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    const ratio = Math.min(window.devicePixelRatio || 1, 2)
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height, false)
     if (this.photo) this.reframe(false)
@@ -392,7 +406,7 @@ export class Playground {
     const target = new THREE.Vector3(0, 0, -photo.zSubject)
     const offset = new THREE.Vector3()
     if (reset) {
-      offset.setFromSpherical(new THREE.Spherical(dist, Math.PI / 2 - 0.06, 0.1))
+      offset.setFromSpherical(new THREE.Spherical(dist, Math.PI / 2 - 0.035, 0.045))
     } else {
       offset.copy(this.camera.position).sub(this.controls.target)
       if (offset.lengthSq() < 1e-6) offset.set(0, 0, dist)
@@ -412,9 +426,9 @@ export class Playground {
   private applyLights(): void {
     const photo = this.photo
     const mix = this.relight
-    if (this.material) this.material.emissiveIntensity = 1 - mix * 0.55
-    this.hemi.intensity = 0.28 + mix * 0.25
-    this.key.intensity = mix * 1.5
+    if (this.material) this.material.emissiveIntensity = 1 - mix * 0.22
+    this.hemi.intensity = 0.16 + mix * 0.1
+    this.key.intensity = mix * 0.7
     const unit = photo?.zSubject ?? 2
     const angle = THREE.MathUtils.degToRad(this.lightAngle)
     this.key.position.set(Math.sin(angle) * unit * 1.5, unit * 0.85, -unit + Math.cos(angle) * unit * 1.35)
@@ -427,7 +441,7 @@ export class Playground {
     this.key.shadow.camera.near = 0.05
     this.key.shadow.camera.far = unit * 8
     this.key.shadow.camera.updateProjectionMatrix()
-    const spotPower = this.spotsOn ? mix * 9 * unit * unit : 0
+    const spotPower = this.spotsOn ? mix * 3.2 * unit * unit : 0
     const positions = [
       new THREE.Vector3(-unit * 1.15, unit * 0.45, -unit * 0.15),
       new THREE.Vector3(0, unit * 1.25, -unit * 0.05),
@@ -448,7 +462,7 @@ export class Playground {
     const dt = Math.min(this.timer.getDelta(), 0.05)
     if (!this.dragging && !this.exporting && this.photo) {
       const offset = this.restOffset.clone()
-      const sway = Math.sin(this.timer.getElapsed() * 0.45) * 0.07
+      const sway = Math.sin(this.timer.getElapsed() * 0.28) * 0.032
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), sway)
       this.camera.position.copy(this.controls.target).add(offset)
     }
@@ -464,6 +478,8 @@ export class Playground {
     const canvas = this.composite
     const source = this.captureSource
     if (!ctx || !canvas || !source) return
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = "high"
     ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
     drawWatermark(ctx, this.badge, canvas.width, canvas.height)
     this.frameTrack?.requestFrame?.()
@@ -581,7 +597,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 export async function preparePhoto(file: Blob): Promise<HTMLImageElement> {
   const bitmap = await createImageBitmap(file)
   const longest = Math.max(bitmap.width, bitmap.height)
-  const scale = Math.min(1, 1600 / longest)
+  const scale = Math.min(1, 2048 / longest)
   const width = Math.max(2, Math.round(bitmap.width * scale))
   const height = Math.max(2, Math.round(bitmap.height * scale))
   const canvas = document.createElement("canvas")
@@ -592,6 +608,8 @@ export async function preparePhoto(file: Blob): Promise<HTMLImageElement> {
     bitmap.close()
     throw new Error("Could not read that photo")
   }
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = "high"
   ctx.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
   const blob = await new Promise<Blob>((resolve, reject) => {

@@ -16,7 +16,7 @@ export type WatermarkLayout = {
 
 /** Place the Turbo badge and handle on a bottom-center pill that stays inside the frame. */
 export function watermarkLayout(width: number, height: number, textWidth: number): WatermarkLayout {
-  const badgeSize = Math.round(Math.min(Math.max(height * 0.05, 34), 76))
+  const badgeSize = Math.round(Math.min(Math.max(height * 0.048, 36), 96))
   const fontPx = Math.max(11, Math.round(badgeSize * 0.3))
   const pad = Math.round(badgeSize * 0.22)
   const gap = Math.round(badgeSize * 0.2)
@@ -71,7 +71,7 @@ export function drawWatermark(
   height: number,
 ): void {
   ctx.save()
-  let fontPx = Math.round(Math.min(Math.max(height * 0.05, 34), 76) * 0.3)
+  let fontPx = Math.round(Math.min(Math.max(height * 0.048, 36), 96) * 0.3)
   ctx.font = `600 ${fontPx}px "Playfair Display Variable", Georgia, serif`
   let textWidth = ctx.measureText(HANDLE).width
   let layout = watermarkLayout(width, height, textWidth)
@@ -95,6 +95,8 @@ export function drawWatermark(
   ctx.strokeStyle = "rgba(246, 231, 212, 0.55)"
   ctx.stroke()
 
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = "high"
   ctx.drawImage(badge, layout.badgeX, layout.badgeY, layout.badgeSize, layout.badgeSize)
   ctx.fillStyle = "#F6E7D4"
   ctx.textAlign = "left"

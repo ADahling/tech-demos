@@ -73,7 +73,7 @@ export function createPaint(scene: THREE.Scene) {
       map,
       color,
       transparent: true,
-      opacity: 0.92,
+      opacity: 1,
       depthWrite: false,
       side: THREE.DoubleSide,
       polygonOffset: true,

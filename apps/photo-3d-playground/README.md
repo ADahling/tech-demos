@@ -29,4 +29,5 @@ Live: https://adahling.github.io/tech-demos/photo-3d-playground/
 - Inference uses one WASM thread (`onnxruntime-web` 1.18, `ort-wasm-simd.wasm`). GitHub Pages does not send the headers threaded WASM needs.
 - The studio uses WebGPU when the browser has it, and WebGL otherwise. If neither is available, the page shows a notice.
 - WebM recording needs MediaRecorder (Chrome or Edge). A PNG snapshot still works without it.
-- Depth is a single relative map, so the photo reads as a soft relief. Orbit stays near the front, where the picture stays solid.
+- The photo is a crisp relief with a small, slow parallax. Orbit stays near the front so the subject does not smear.
+- Clips and PNG snapshots are rendered at 1080×1920 (or 1080×1080) at about 12 Mbps, with the Turbo mark in the pixels. A software GPU can drop frames while it records at that size.
